@@ -191,9 +191,8 @@ def build_target_model(
             pretrained_model_name_or_path=args.target_model_path,
             backend="sglang",  # we set this as the default backend to minimize precision mismatch in training and serving
             torch_dtype=(
-                model_config.dtype
-                if hasattr(model_config, "dtype")
-                else model_config.torch_dtype
+                (model_config.dtype if hasattr(model_config, "dtype") else model_config.torch_dtype)
+                or "auto"
             ),
             device="cuda",
             cache_dir=args.model_download_dir,
@@ -510,6 +509,7 @@ class HiddenStatesGenerator:
                 **filtered_batch_gpu,
                 return_last_hidden_states=True,
                 return_logits=False,
+                capture_aux_hidden_states=self.enable_aux_hidden_states,
             )
 
             del filtered_batch_gpu
@@ -543,7 +543,7 @@ class HiddenStatesGenerator:
                         input_ids=filtered_batch["input_ids"][i].clone(),
                         loss_mask=filtered_batch["loss_mask"][i].clone(),
                         hidden_state=last_hidden_states,
-                        aux_hidden_state=aux_hidden_states,
+                        aux_hidden_state=aux_hidden_states if self.enable_aux_hidden_states else None,
                     )
 
                     # 3. Save asynchronously (the backpressure logic is still crucial)

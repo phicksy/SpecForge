@@ -379,7 +379,7 @@ class SGLangEagle3TargetModel(Eagle3TargetModel):
         model_worker_batch = batch.get_model_worker_batch()
         forward_batch = ForwardBatch.init_new(model_worker_batch, self.model_runner)
         forward_batch.capture_hidden_mode = CaptureHiddenMode.FULL
-        eagle3_output, _ = self.model_runner.forward(forward_batch)
+        eagle3_output = self.model_runner.forward(forward_batch).logits_output
 
         aux_hidden_states_list = None
         input_lens = [len(req.origin_input_ids) for req in reqs]
@@ -433,6 +433,7 @@ class SGLangEagle3TargetModel(Eagle3TargetModel):
         loss_mask: torch.Tensor,
         return_last_hidden_states: bool = False,
         return_logits: bool = True,
+        capture_aux_hidden_states: bool = True,
     ):
         sampling_params = SamplingParams(temperature=0, max_new_tokens=1, top_k=1)
         reqs, data_cache = [], []
@@ -463,7 +464,7 @@ class SGLangEagle3TargetModel(Eagle3TargetModel):
 
         logits_list, aux_hidden_states_list, last_hidden_states_list = self._extend(
             reqs,
-            capture_aux_hidden_states=True,
+            capture_aux_hidden_states=capture_aux_hidden_states,
             return_last_hidden_states=return_last_hidden_states,
             return_logits=return_logits,
         )
@@ -523,6 +524,7 @@ class SGLangEagle3TargetModel(Eagle3TargetModel):
         loss_mask: torch.Tensor,
         return_last_hidden_states: bool = False,
         return_logits: bool = True,
+        capture_aux_hidden_states: bool = True,
         pixel_values: Optional[List[torch.Tensor]] = None,
         image_grid_thw: Optional[List[torch.Tensor]] = None,
     ):
@@ -656,7 +658,7 @@ class SGLangEagle3TargetModel(Eagle3TargetModel):
 
         logits_list, aux_hidden_states_list, last_hidden_states_list = self._extend(
             reqs,
-            capture_aux_hidden_states=True,
+            capture_aux_hidden_states=capture_aux_hidden_states,
             return_last_hidden_states=return_last_hidden_states,
             return_logits=return_logits,
         )
